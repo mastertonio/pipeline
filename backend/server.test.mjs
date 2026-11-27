@@ -1,0 +1,121 @@
+import { test } from 'node:test';
+import assert from 'node:assert/strict';
+import { mkdtemp, rm } from 'node:fs/promises';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
+import { createBackend } from './server.mjs';
+import { contracts } from './contracts.mjs';
+import { createStore } from './store.mjs';
+import { createOpenAIGenerator } from './provider.mjs';
+
+const input = { company_url: 'https://example.com', target_market: 'Local retailers', main_problem: 'Unpredictable inventory', solution: 'Weekly inventory planning' };
+async function fixture(t, options = {}) {
+  const directory = await mkdtemp(path.join(tmpdir(), 'achilles-api-test-'));
+  const server = createBackend({ mode: 'template', dataDir: directory, ...options });
+  await new Promise(resolve => server.listen(0, '127.0.0.1', resolve));
+  t.after(async () => { server.closeAllConnections(); await new Promise(resolve => server.close(resolve)); await rm(directory, { recursive: true, force: true }); });
+  const base = `http://127.0.0.1:${server.address().port}`;
+  return { base, directory, post: (route, body) => fetch(`${base}/${route}`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body) }) };
+}
+
+test('generates every module through the frontend routes and persists project outputs across store instances', async t => {
+  const { post, directory } = await fixture(t);
+  const response = await post('api/framework/', input);
+  assert.equal(response.status, 200);
+  assert.equal(response.headers.get('x-generation-mode'), 'template');
+  const framework = contracts.framework.parse.parse(await response.json());
+  assert.match(framework.circumstance, /Local retailers/);
+  const project = { ...input, project_id: framework.project_id };
+  for (const module of Object.keys(contracts).filter(key => key !== 'framework')) {
+    const body = module === 'client-journey' ? { ...project, step_titles: ['Listen', 'Plan', 'Review'], step_subtitles: [null, null, null], step_timelines: [null, null, null], step_descriptions: ['Understand needs', 'Agree actions', 'Measure progress'], advisor_name: 'Alex', advisor_title: 'Advisor' } : project;
+    const res = await post(`${module}/`, body);
+    assert.equal(res.status, 200, module);
+    const result = contracts[module].parse.parse(await res.json());
+    if (module === 'client-journey') assert.equal(result.steps.length, 3);
+  }
+  const stored = await createStore(directory).load(framework.project_id);
+  assert.equal(Object.keys(stored.outputs).length, 10);
+  assert.equal(stored.input.company_url, input.company_url);
+});
+
+test('validates missing fields, URL protocols, journey arrays and unknown projects', async t => {
+  const { post } = await fixture(t);
+  for (const body of [{}, { ...input, company_url: 'file:///etc/passwd' }, { ...input, solution: '' }]) {
+    const res = await post('framework', body);
+    assert.equal(res.status, 422);
+    assert.ok((await res.json()).error.details.length);
+  }
+  assert.equal((await post('client-journey', { ...input, step_titles: ['Plan'], step_subtitles: ['a', 'b'], advisor_name: 'A', advisor_title: 'B' })).status, 422);
+  assert.equal((await post('audit', { ...input, project_id: '00000000-0000-4000-8000-000000000000' })).status, 404);
+});
+
+test('rejects malformed JSON, unsupported content type, unknown routes and unsafe origins', async t => {
+  const { base, post } = await fixture(t);
+  assert.equal((await fetch(`${base}/framework`, { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: '{' })).status, 400);
+  assert.equal((await fetch(`${base}/framework`, { method: 'POST', body: 'text' })).status, 415);
+  assert.equal((await post('does-not-exist', input)).status, 404);
+  assert.equal((await fetch(`${base}/health`, { headers: { Origin: 'https://untrusted.example' } })).status, 403);
+  const health = await fetch(`${base}/api/health`, { headers: { Origin: 'http://localhost:5173' } });
+  assert.equal(health.headers.get('access-control-allow-origin'), 'http://localhost:5173');
+  assert.equal((await health.json()).refinement_available, false);
+});
+
+test('does not pretend AI refinement works in template mode', async t => {
+  const { post } = await fixture(t);
+  const output = await (await post('framework', input)).json();
+  const res = await post('framework/refine', { current_output: output, user_comment: 'Make it more specific' });
+  assert.equal(res.status, 503);
+  assert.match((await res.json()).error.message, /OPENAI_API_KEY/);
+});
+
+test('runs all AI generation and refinement routes with an injected provider', async t => {
+  let calls = 0;
+  const { post } = await fixture(t, { mode: 'openai', generate: async ({ draft, comment }) => { calls++; return { ...draft, ...(comment && draft.circumstance ? { circumstance: 'Revised inventory planning strategy' } : {}) }; } });
+  for (const module of Object.keys(contracts)) {
+    const body = module === 'client-journey' ? { ...input, step_titles: ['Plan'], advisor_name: 'A', advisor_title: 'B' } : input;
+    const response = await post(module, body);
+    assert.equal(response.status, 200, module);
+    const output = await response.json();
+    if (module.endsWith('/draft')) continue;
+    const refined = await post(`${module}/refine`, { current_output: output, user_comment: 'Make the wording more specific' });
+    assert.equal(refined.status, 200, `${module} refinement`);
+    if (module === 'framework') assert.equal((await refined.json()).circumstance, 'Revised inventory planning strategy');
+  }
+  assert.equal(calls, 19);
+});
+
+test('rejects incompatible AI outputs and enforces generated business rules', async t => {
+  let invalidShape = true;
+  const { post } = await fixture(t, { mode: 'openai', generate: async ({ draft }) => invalidShape ? { text: 'wrong schema' } : { ...draft, categories: draft.categories.map((category, i) => ({ ...category, category_letter: i === 0 ? 'Z' : category.category_letter })) } });
+  assert.equal((await post('framework', input)).status, 502);
+  invalidShape = false;
+  assert.equal((await post('wheel-of-reality', input)).status, 502);
+});
+
+test('rejects oversized bodies', async t => {
+  const { post } = await fixture(t);
+  assert.equal((await post('framework', { ...input, solution: 'x'.repeat(270000) })).status, 413);
+});
+
+test('OpenAI adapter uses structured output, handles refusals, quota errors and malformed data', async () => {
+  let status = 200;
+  let result = { status: 'completed', output: [{ type: 'message', content: [{ type: 'output_text', text: '{"ok":true}' }] }] };
+  const generate = createOpenAIGenerator({ apiKey: 'test-only-not-a-real-key', model: 'test-model', fetchImpl: async (url, options) => {
+    assert.equal(url, 'https://api.openai.com/v1/responses');
+    const body = JSON.parse(options.body);
+    assert.equal(body.text.format.type, 'json_schema');
+    assert.equal(body.text.format.strict, true);
+    assert.equal(body.store, false);
+    return new Response(JSON.stringify(result), { status });
+  } });
+  const args = { module: 'framework', schema: contracts.framework.json, input, draft: {} };
+  assert.deepEqual(await generate(args), { ok: true });
+  result = { status: 'completed', output: [{ type: 'message', content: [{ type: 'refusal', refusal: 'No' }] }] };
+  await assert.rejects(generate(args), error => error.status === 422);
+  status = 429;
+  await assert.rejects(generate(args), error => error.status === 429);
+  status = 200; result = { status: 'incomplete' };
+  await assert.rejects(generate(args), /did not complete/);
+  result = { status: 'completed', output: [{ type: 'message', content: [{ type: 'output_text', text: 'bad json' }] }] };
+  await assert.rejects(generate(args), /invalid JSON/);
+});
