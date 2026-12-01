@@ -2,6 +2,8 @@ import { z } from 'zod';
 
 // Each descriptor supplies both runtime validation and the OpenAI JSON schema.
 const text = { parse: z.string(), json: { type: 'string' } };
+export const frameworkLimits = { circumstance: 12, circumstance_description: 23, false_belief: 83, why_statement: 145, thoughts: 52 };
+const limitedText = (max) => ({ parse: z.string().trim().min(1).max(max), json: { type: 'string', minLength: 1, maxLength: max } });
 const number = { parse: z.number().int(), json: { type: 'integer' } };
 const bool = { parse: z.boolean(), json: { type: 'boolean' } };
 const nullable = (x) => ({ parse: x.parse.nullable(), json: { anyOf: [x.json, { type: 'null' }] } });
@@ -14,14 +16,14 @@ const object = (shape) => ({
   json: { type: 'object', properties: Object.fromEntries(Object.entries(shape).map(([key, value]) => [key, value.json])), required: Object.keys(shape), additionalProperties: false },
 });
 const pair = object({ line1: text, line2: text });
-const tfar = object({ thoughts: pair, feelings: pair, actions: pair, results: pair });
+const tfar = object({ thoughts: object({ line1: limitedText(52), line2: limitedText(52) }), feelings: pair, actions: pair, results: pair });
 const qa = object({ question: text, answer: text, icon_type: text });
 const path = object({ label: text, statement_1: text, statement_2: text });
 const question = object({ question_number: number, question: text });
 const tier = { parse: z.enum(['red', 'orange', 'green']), json: { type: 'string', enum: ['red', 'orange', 'green'] } };
 
 export const contracts = {
-  framework: object({ project_id: text, circumstance: text, false_belief: text, why_statement: text, negative_tfar: tfar, positive_tfar: tfar }),
+  framework: object({ project_id: text, circumstance: limitedText(12), circumstance_description: limitedText(23), false_belief: limitedText(83), why_statement: limitedText(145), negative_tfar: tfar, positive_tfar: tfar }),
   'impact-areas': object({
     cover_page: object({ main_title: text, subtitle: text, keyword_left: text, keyword_right: text }),
     impact_areas: array(object({ area_number: number, title: text, tagline: text, keyword_left: text, keyword_right: text, main_statement: text, bullets: array(text), testimonial: text, diagnostic_question: text }), 4),
@@ -57,7 +59,7 @@ export const inputSchema = z.object({
   company_name: optionalText, industry: optionalText, target_market: optionalText, target_audience: optionalText,
   main_problem: optionalText, solution: optionalText, solution_description: optionalText,
   key_benefits: optionalText, value_proposition: optionalText, advisor_name: optionalText,
-  advisor_title: optionalText, advisor_description: optionalText, circumstance: optionalText,
+  advisor_title: optionalText, advisor_description: optionalText, circumstance: optionalText, circumstance_description: optionalText,
   false_belief: optionalText, why_statement: optionalText, company_summary: optionalText,
   project_id: z.string().uuid().optional(),
   impact_area_titles: z.union([z.array(requiredText).max(20), optionalText]).optional(),

@@ -30,6 +30,7 @@ export interface TFARSection {
 export interface FrameworkResponse {
   project_id: string;
   circumstance: string;
+  circumstance_description: string;
   false_belief: string;
   why_statement: string;
   negative_tfar: TFARSection;

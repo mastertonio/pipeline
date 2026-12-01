@@ -1,9 +1,11 @@
 import type { FrameworkResponse, ImpactAreasResponse, UseCaseResponse } from '@/types/framework';
 
 export const dummyFrameworkResponse: FrameworkResponse = {
-  circumstance: "COACHING WHILE YOU STYLE",
-  false_belief: "I can't grow a profitable coaching business without years of experience and certifications",
-  why_statement: "We believe every stylist deserves to build a thriving coaching business alongside their salon work because passion and profit shouldn't be separate paths",
+  project_id: "00000000-0000-4000-8000-000000000000",
+  circumstance: "COACHING",
+  circumstance_description: "Coaching while styling",
+  false_belief: "I need years of experience before I can build a coaching business",
+  why_statement: "We believe stylists deserve to explore coaching alongside salon work, connecting their passion with a practical business path.",
   negative_tfar: {
     thoughts: {
       line1: "We already have tax software",

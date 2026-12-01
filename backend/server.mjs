@@ -6,6 +6,7 @@ import { z } from 'zod';
 import { contracts, validateInput, refinementSchema } from './contracts.mjs';
 import { generateTemplate } from './templates.mjs';
 import { createOpenAIGenerator, HttpError } from './provider.mjs';
+import { validateFrameworkClaims } from './framework-guard.mjs';
 import { createStore } from './store.mjs';
 
 const bodyLimit = 256 * 1024;
@@ -84,6 +85,7 @@ export function createBackend(options = {}) {
       if (!parsed.success) throw new HttpError(502, 'Generated output did not match the required format. Please try again.');
       output = parsed.data;
       validateBusinessRules(module, output, draft);
+      if (module === 'framework') validateFrameworkClaims(output, input);
       if (projectId) await store.save(projectId, input, module, output, mode);
       reply(200, output);
     } catch (error) {

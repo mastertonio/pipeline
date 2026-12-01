@@ -54,6 +54,7 @@ export const apiService = {
       main_problem: data.main_problem,
       solution: data.solution,
       circumstance: framework.circumstance,
+      circumstance_description: framework.circumstance_description,
       false_belief: framework.false_belief,
       why_statement: framework.why_statement,
 
@@ -109,6 +110,7 @@ export const apiService = {
       solution: data.solution,
       key_benefits: data.key_benefits,
       circumstance: framework.circumstance,
+      circumstance_description: framework.circumstance_description,
       impact_area_titles: impactAreaTitles
     };
 

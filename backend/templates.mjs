@@ -15,20 +15,21 @@ export function generateTemplate(module, input, projectId) {
   switch (module) {
     case 'framework': return {
       project_id: projectId,
-      circumstance: `${market} face ${problem}.`,
-      false_belief: `Draft hypothesis to validate: ${market} may believe that addressing this problem is too difficult or costly.`,
-      why_statement: `We believe ${market} deserve a clear way forward. Our proposed approach is ${solution}.`,
+      circumstance: 'Current',
+      circumstance_description: 'A challenge to address',
+      false_belief: 'Hypothesis: solving this problem may feel too difficult or costly.',
+      why_statement: 'Proposed purpose: help clients find a clear, practical way forward.',
       negative_tfar: {
-        thoughts: lines(`I do not know how to address ${problem}.`, 'Changing the current approach feels uncertain.'),
+        thoughts: lines('I do not know how to address this problem.', 'Changing the current approach feels uncertain.'),
         feelings: lines('Uncertain about the next step', 'Concerned about time, effort and cost'),
         actions: lines('Delay decisions and rely on reactive fixes', 'Work without agreed priorities or success measures'),
         results: lines('The original problem remains unresolved', 'Progress is difficult to measure'),
       },
       positive_tfar: {
-        thoughts: lines(`There is a practical path using ${solution}.`, 'I can test the approach before expanding it.'),
+        thoughts: lines('I can explore a practical path forward.', 'I can test the approach before expanding it.'),
         feelings: lines('Clearer about the available options', 'More confident with visible milestones'),
         actions: lines('Agree on priorities, responsibilities and a first step', 'Review evidence and adjust the plan regularly'),
-        results: lines('Target outcome: a repeatable approach to the problem', 'Track results against a baseline; outcomes are not guaranteed'),
+        results: lines('Target outcome: a repeatable approach to the problem', 'Proposed outcome: track results against a baseline'),
       },
     };
     case 'impact-areas': return {
