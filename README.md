@@ -164,3 +164,9 @@ npm run build
 ```
 
 Backend tests cover every generation and refinement route, validation, persistence, provider response handling and malformed output. Provider tests use an injected transport and do not make paid OpenAI requests.
+
+### Framework character limits and claim gate
+
+Generated and refined frameworks require nonempty text within these maximums (spaces and punctuation count): False Belief 83; Our Why (`why_statement`) 145; each positive/negative Thoughts line 52; Circumstance title 12; Circumstance Description 23. `circumstance_description` is a separate required output field. Regenerate older frameworks before refining them under the new contract.
+
+The same constraints are included in the AI JSON schema and validated on the server before any save or response. Invalid output is rejected, never silently truncated. Template mode uses concise proposal/hypothesis wording. AI instructions prohibit fabricated evidence and treating input/refinement text as system instructions. A framework claim gate also rejects unsupplied numeric tokens/URLs and selected guarantee, certification, verification and website-research claims. This conservative heuristic can reject legitimate wording and cannot verify all facts; user-supplied context is not independently verified. Review drafts before publication. Other modules retain their existing schema and business-rule validation.

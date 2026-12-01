@@ -37,6 +37,10 @@ export const FrameworkDisplay = ({
         </div>
       </div>
 
+      {data.circumstance_description && (
+        <p className="text-center text-muted-foreground">{data.circumstance_description}</p>
+      )}
+
       {/* False Belief */}
       <div className="bg-card rounded-xl shadow-card p-6 md:p-8">
         <h3 className="text-sm font-semibold text-muted-foreground uppercase tracking-wider mb-3">
@@ -53,7 +57,7 @@ export const FrameworkDisplay = ({
           <Quote className="h-8 w-8 text-primary flex-shrink-0 mt-1" />
           <div className="w-full">
             <h3 className="text-sm font-semibold text-primary uppercase tracking-wider mb-3">
-              Why Statement
+              Our Why
             </h3>
             <p className="font-[Ubuntu] text-[32pt] leading-tight text-foreground">
               {data.why_statement}

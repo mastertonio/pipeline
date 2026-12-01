@@ -7,8 +7,10 @@ import {
   Quote,
   Star,
   ThumbsUp,
-  Trophy
+  Trophy,
+  UserRound
 } from 'lucide-react';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { RefineCommentBox } from '@/components/framework/RefineCommentBox';
 
 interface UseCaseDisplayProps {
@@ -29,12 +31,17 @@ export const UseCaseDisplay = ({ data, onRefine }: UseCaseDisplayProps) => {
       {/* Client Profile Header */}
       <div className="bg-card rounded-2xl shadow-lg p-6 md:p-8">
         <div className="flex flex-col md:flex-row items-center gap-6">
-          <img 
-            src={data.client_profile.photo_url} 
-            alt={data.client_profile.name}
-            className="w-24 h-24 md:w-32 md:h-32 rounded-full object-cover ring-4 ring-primary/20"
-          />
-          <div className="text-center md:text-left">
+          <Avatar className="w-24 h-24 md:w-32 md:h-32 ring-4 ring-primary/20">
+            <AvatarImage
+              src={data.client_profile.photo_url}
+              alt={data.client_profile.name}
+              className="object-cover"
+            />
+            <AvatarFallback aria-label={data.client_profile.name}>
+              <UserRound className="h-12 w-12 text-muted-foreground" aria-hidden="true" />
+            </AvatarFallback>
+          </Avatar>
+          <div className="min-w-0 text-center md:text-left break-words">
             <h1 className="text-2xl md:text-3xl font-display font-bold text-foreground mb-1">
               {data.client_profile.name}
             </h1>
