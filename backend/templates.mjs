@@ -20,16 +20,16 @@ export function generateTemplate(module, input, projectId) {
       false_belief: 'Hypothesis: solving this problem may feel too difficult or costly.',
       why_statement: 'Proposed purpose: help clients find a clear, practical way forward.',
       negative_tfar: {
-        thoughts: lines('I do not know how to address this problem.', 'Changing the current approach feels uncertain.'),
-        feelings: lines('Uncertain about the next step', 'Concerned about time, effort and cost'),
-        actions: lines('Delay decisions and rely on reactive fixes', 'Work without agreed priorities or success measures'),
-        results: lines('The original problem remains unresolved', 'Progress is difficult to measure'),
+        thoughts: lines('I am unsure how to solve this', 'A new approach feels unclear.'),
+        feelings: lines('Uncertain about the next step', 'Concerned about time and cost'),
+        actions: lines('I delay making key decisions.', 'I use quick fixes, not a plan'),
+        results: lines('The issue remains unresolved.', 'Progress is hard to track now'),
       },
       positive_tfar: {
-        thoughts: lines('I can explore a practical path forward.', 'I can test the approach before expanding it.'),
-        feelings: lines('Clearer about the available options', 'More confident with visible milestones'),
-        actions: lines('Agree on priorities, responsibilities and a first step', 'Review evidence and adjust the plan regularly'),
-        results: lines('Target outcome: a repeatable approach to the problem', 'Proposed outcome: track results against a baseline'),
+        thoughts: lines('I can see a practical way forward.', 'I can start with a small test.'),
+        feelings: lines('Clearer about the available options', 'Confident about the next step'),
+        actions: lines('I agree on priorities and next steps.', 'I review and adjust the plan.'),
+        results: lines('Aim: a repeatable way forward', 'Goal: progress I can measure'),
       },
     };
     case 'impact-areas': return {

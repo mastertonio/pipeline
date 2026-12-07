@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 // Each descriptor supplies both runtime validation and the OpenAI JSON schema.
 const text = { parse: z.string(), json: { type: 'string' } };
-export const frameworkLimits = { circumstance: 12, circumstance_description: 23, false_belief: 83, why_statement: 145, thoughts: 52 };
+export const frameworkLimits = { circumstance: 12, circumstance_description: 23, false_belief: 83, why_statement: 145, tfar_section: 70 };
 const limitedText = (max) => ({ parse: z.string().trim().min(1).max(max), json: { type: 'string', minLength: 1, maxLength: max } });
 const number = { parse: z.number().int(), json: { type: 'integer' } };
 const bool = { parse: z.boolean(), json: { type: 'boolean' } };
@@ -15,8 +15,12 @@ const object = (shape) => ({
   parse: z.object(Object.fromEntries(Object.entries(shape).map(([key, value]) => [key, value.parse]))).strict(),
   json: { type: 'object', properties: Object.fromEntries(Object.entries(shape).map(([key, value]) => [key, value.json])), required: Object.keys(shape), additionalProperties: false },
 });
-const pair = object({ line1: text, line2: text });
-const tfar = object({ thoughts: object({ line1: limitedText(52), line2: limitedText(52) }), feelings: pair, actions: pair, results: pair });
+// Count the two display lines as one block, separated by a single space.
+const pair = object({ line1: limitedText(frameworkLimits.tfar_section - 2), line2: limitedText(frameworkLimits.tfar_section - 2) });
+pair.parse = pair.parse.refine(value => `${value.line1} ${value.line2}`.length <= frameworkLimits.tfar_section, {
+  message: 'Both lines together must be at most 70 characters, including spaces and punctuation',
+});
+const tfar = object({ thoughts: pair, feelings: pair, actions: pair, results: pair });
 const qa = object({ question: text, answer: text, icon_type: text });
 const path = object({ label: text, statement_1: text, statement_2: text });
 const question = object({ question_number: number, question: text });

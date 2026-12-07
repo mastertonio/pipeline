@@ -43,3 +43,20 @@ test('template output stays within limits even with maximum-sized business conte
   assert.equal(contracts.framework.parse.safeParse(draft).success, true);
   assert.doesNotThrow(() => validateFrameworkClaims(draft, input));
 });
+
+test('every TFAR block accepts 70 total and rejects 71 or blank lines', () => {
+  for (const side of ['negative_tfar', 'positive_tfar']) {
+    for (const section of ['thoughts', 'feelings', 'actions', 'results']) {
+      const draft = generateTemplate('framework', input, 'test');
+      const block = draft[side][section];
+      block.line1 = 'x'.repeat(34);
+      block.line2 = 'y'.repeat(35);
+      assert.equal(contracts.framework.parse.safeParse(draft).success, true, `${side}.${section}: 70`);
+      block.line2 += 'y';
+      assert.equal(contracts.framework.parse.safeParse(draft).success, false, `${side}.${section}: 71`);
+      block.line2 = '   ';
+      assert.equal(contracts.framework.parse.safeParse(draft).success, false, `${side}.${section}: blank`);
+      assert.equal(contracts.framework.json.properties[side].properties[section].properties.line1.maxLength, 68);
+    }
+  }
+});
