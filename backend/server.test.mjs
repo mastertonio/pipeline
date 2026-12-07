@@ -40,7 +40,7 @@ test('generates every module through the frontend routes and persists project ou
 
 test('validates missing fields, URL protocols, journey arrays and unknown projects', async t => {
   const { post } = await fixture(t);
-  for (const body of [{}, { ...input, company_url: 'file:///etc/passwd' }, { ...input, solution: '' }]) {
+  for (const body of [{}, { ...input, company_url: 'not-a-url' }, { ...input, company_url: 'file:///etc/passwd' }, { ...input, solution: '' }]) {
     const res = await post('framework', body);
     assert.equal(res.status, 422);
     assert.ok((await res.json()).error.details.length);
@@ -108,7 +108,7 @@ test('OpenAI adapter uses structured output, handles refusals, quota errors and 
     assert.equal(body.store, false);
     return new Response(JSON.stringify(result), { status });
   } });
-  const args = { module: 'framework', schema: contracts.framework.json, input, draft: {} };
+  const args = { module: 'adapter-test', schema: { type: 'object' }, input, draft: {} };
   assert.deepEqual(await generate(args), { ok: true });
   result = { status: 'completed', output: [{ type: 'message', content: [{ type: 'refusal', refusal: 'No' }] }] };
   await assert.rejects(generate(args), error => error.status === 422);

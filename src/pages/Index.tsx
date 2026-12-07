@@ -254,6 +254,11 @@ const Index = () => {
     if (step === 'framework' && !frameworkData) return;
     if (step === 'impact-areas' && !impactAreasData) return;
     if (step === 'use-case' && !useCaseData) return;
+    // Generate the same prefilled draft when entering through the navigation.
+    if (step === 'client-journey' && !clientJourneyData && !clientJourneyFormData.company_url && formData.company_url) {
+      void handleGenerateClientJourneyDraft();
+      return;
+    }
     // Client journey is always accessible for its form
     if (step === 'wheel-of-reality' && !wheelOfRealityData) return;
     if (step === 'value-stack' && !valueStackData) return;
@@ -264,7 +269,10 @@ const Index = () => {
   };
 
   const handleGenerateWheelOfReality = async () => {
-    if (!impactAreasData) return;
+    if (!impactAreasData) {
+      toast({ title: 'Generate impact areas first', description: 'Open Discovery Framework and generate your impact areas before continuing.', variant: 'destructive' });
+      return;
+    }
 
     setIsLoading(true);
     setLoadingMessage('Generating your custom Wheel of Reality...');
@@ -293,7 +301,10 @@ const Index = () => {
   };
 
   const handleGenerateValueStack = async () => {
-    if (!impactAreasData) return;
+    if (!impactAreasData) {
+      toast({ title: 'Generate impact areas first', description: 'Open Discovery Framework and generate your impact areas before continuing.', variant: 'destructive' });
+      return;
+    }
 
     setIsLoading(true);
     setLoadingMessage('Finalizing your Value Stack...');

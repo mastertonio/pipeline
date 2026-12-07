@@ -66,7 +66,7 @@ test('Our Why requires exactly 250 characters in runtime and provider schemas', 
   const draft = generateTemplate('framework', input, 'test');
   assert.equal(draft.why_statement.length, 250);
   for (const length of [67, 145, 249, 250, 251]) {
-    assert.equal(contracts.framework.parse.safeParse({ ...draft, why_statement: 'x'.repeat(length) }).success, length === 250, String(length));
+    assert.equal(contracts.framework.parse.safeParse({ ...draft, why_statement: 'x'.repeat(length - 1) + '.' }).success, length === 250, String(length));
   }
   assert.equal(contracts.framework.json.properties.why_statement.minLength, 250);
   assert.equal(contracts.framework.json.properties.why_statement.maxLength, 250);

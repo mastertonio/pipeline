@@ -1,4 +1,4 @@
-import React, { useState, useEffect, useMemo } from 'react';
+import React, { useState, useEffect, useMemo, useCallback } from 'react';
 import { WheelOfRealityResponse, WheelCategory, GradeMessage } from '@/types/framework';
 import { cn } from '@/lib/utils';
 import { ChevronRight } from 'lucide-react';
@@ -50,7 +50,7 @@ export const WheelOfRealityDisplay = ({ data, onGenerateValueStack, onRefine }: 
     const angleStep = (Math.PI * 2) / spokeCount;
 
     // Calculate coordinates for a grade on a spoke
-    const getCoords = (index: number, grade: number) => {
+    const getCoords = useCallback((index: number, grade: number) => {
         const angle = index * angleStep - Math.PI / 2;
         // Map 1-10 to innerRadius to radius
         const r = grade === 0 ? 0 : innerRadius + ((grade - 1) / 9) * (radius - innerRadius);
@@ -58,7 +58,7 @@ export const WheelOfRealityDisplay = ({ data, onGenerateValueStack, onRefine }: 
             x: center + r * Math.cos(angle),
             y: center + r * Math.sin(angle)
         };
-    };
+    }, [angleStep, center, innerRadius, radius]);
 
     const radarPath = useMemo(() => {
         if (Object.keys(selectedGrades).length < 8) return "";
@@ -69,7 +69,7 @@ export const WheelOfRealityDisplay = ({ data, onGenerateValueStack, onRefine }: 
             return `${coords.x},${coords.y}`;
         });
         return `M ${points.join(" L ")} Z`;
-    }, [selectedGrades, data]);
+    }, [selectedGrades, data, getCoords]);
 
     const isAllGraded = Object.keys(selectedGrades).length === 8 && Object.values(selectedGrades).every(v => v > 0);
 

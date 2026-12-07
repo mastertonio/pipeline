@@ -4,7 +4,7 @@ import { z } from 'zod';
 const text = { parse: z.string(), json: { type: 'string' } };
 export const frameworkLimits = { circumstance: 12, circumstance_description: 23, false_belief: 83, why_statement: 250, tfar_section: 70 };
 const limitedText = (max) => ({ parse: z.string().trim().min(1).max(max), json: { type: 'string', minLength: 1, maxLength: max } });
-const exactText = (length) => ({ parse: z.string().trim().length(length), json: { type: 'string', minLength: length, maxLength: length } });
+const exactText = (length) => ({ parse: z.string().trim().length(length).regex(/[.!?]$/, 'Our Why must end with a complete sentence'), json: { type: 'string', minLength: length, maxLength: length } });
 const number = { parse: z.number().int(), json: { type: 'integer' } };
 const bool = { parse: z.boolean(), json: { type: 'boolean' } };
 const nullable = (x) => ({ parse: x.parse.nullable(), json: { anyOf: [x.json, { type: 'null' }] } });
@@ -58,7 +58,7 @@ export const contracts = {
 
 const optionalText = z.string().trim().max(10000).nullish();
 const requiredText = z.string().trim().min(1, 'Required').max(10000);
-const companyUrl = z.string().trim().url('Enter a valid company URL').refine(v => ['http:', 'https:'].includes(new URL(v).protocol), 'Use an HTTP or HTTPS URL');
+const companyUrl = z.string().trim().url('Enter a valid company URL').refine(v => { try { return ['http:', 'https:'].includes(new URL(v).protocol); } catch { return false; } }, 'Use an HTTP or HTTPS URL');
 export const inputSchema = z.object({
   company_url: companyUrl,
   company_name: optionalText, industry: optionalText, target_market: optionalText, target_audience: optionalText,

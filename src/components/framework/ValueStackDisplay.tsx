@@ -1,5 +1,6 @@
 import React, { useState } from 'react';
 import { ValueStackResponse, ValueStackItem } from '@/types/framework';
+import { downloadImplementationGuide } from '@/lib/implementation-guide';
 import { cn } from '@/lib/utils';
 import { Card } from "@/components/ui/card";
 import { CheckCircle2, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react';
@@ -63,7 +64,7 @@ export const ValueStackDisplay = ({ data, onRefine }: ValueStackDisplayProps) =>
                         <div className="absolute bottom-10 left-10 right-10 flex justify-between items-end">
                             <div className="space-y-1">
                                 <div className="text-[10px] font-bold text-primary uppercase tracking-widest">Category</div>
-                                <div className="text-white/60 font-medium">{String(activeIndex + 1).padStart(2, '0')} / 08</div>
+                                <div className="text-white/60 font-medium">{String(activeIndex + 1).padStart(2, '0')} / {String(data.items.length).padStart(2, '0')}</div>
                             </div>
                             <div className="w-12 h-1 bg-primary rounded-full" />
                         </div>
@@ -114,7 +115,7 @@ export const ValueStackDisplay = ({ data, onRefine }: ValueStackDisplayProps) =>
 
                             <div className="text-right">
                                 <div className="text-[10px] font-black uppercase tracking-widest text-muted-foreground mb-1">Benefit</div>
-                                <div className="text-2xl font-black text-primary">{activeIndex + 1} <span className="text-muted-foreground/30 text-lg">/ 8</span></div>
+                                <div className="text-2xl font-black text-primary">{activeIndex + 1} <span className="text-muted-foreground/30 text-lg">/ {data.items.length}</span></div>
                             </div>
                         </div>
                     </Card>
@@ -135,13 +136,13 @@ export const ValueStackDisplay = ({ data, onRefine }: ValueStackDisplayProps) =>
                 </div>
             </div>
 
-            {/* Final Action (Placeholder for future PDF/Report) */}
+            {/* Download the full guide, including every value stack item. */}
             <div className="max-w-2xl mx-auto py-12">
                 <div className="p-8 rounded-[32px] bg-gradient-to-br from-slate-900 to-black text-white text-center space-y-6 shadow-2xl relative overflow-hidden ring-4 ring-primary/20">
                     <div className="absolute top-0 left-0 w-full h-full bg-[radial-gradient(circle_at_50%_0%,rgba(var(--primary),0.15),transparent)] pointer-events-none" />
                     <h4 className="text-2xl font-black uppercase tracking-tight relative z-10">Ready to transform your reality?</h4>
                     <p className="text-white/60 font-medium relative z-10">Your customized implementation roadmap is ready for review.</p>
-                    <button className="gradient-primary px-10 py-5 rounded-2xl text-lg font-black uppercase tracking-widest shadow-xl hover:shadow-primary/40 transition-all hover:scale-[1.05] relative z-10">
+                    <button type="button" onClick={() => downloadImplementationGuide(data)} className="gradient-primary px-10 py-5 rounded-2xl text-lg font-black uppercase tracking-widest shadow-xl hover:shadow-primary/40 transition-all hover:scale-[1.05] relative z-10">
                         Download Implementation Guide
                     </button>
                 </div>
