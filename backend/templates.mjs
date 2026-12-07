@@ -18,7 +18,7 @@ export function generateTemplate(module, input, projectId) {
       circumstance: 'Current',
       circumstance_description: 'A challenge to address',
       false_belief: 'Hypothesis: solving this problem may feel too difficult or costly.',
-      why_statement: 'Proposed purpose: help clients find a clear, practical way forward.',
+      why_statement: 'Proposed purpose: help clients turn uncertainty into clear priorities, practical decisions and consistent action. We aim to make a next step easier to understand, so clients can move forward with confidence, review progress and adapt as needs change.',
       negative_tfar: {
         thoughts: lines('I am unsure how to solve this', 'A new approach feels unclear.'),
         feelings: lines('Uncertain about the next step', 'Concerned about time and cost'),
